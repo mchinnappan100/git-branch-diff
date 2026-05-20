@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Git Branch Diff Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="https://mohan-chinnappan-n5.github.io/dfv/img/mc_favIcon.ico" />
+</head>
+<body>
+
+  <div id="titlebar">
+    <div class="logo">⑂</div>
+    <div class="title">Git Branch Diff Studio</div>
+    <div class="titlebar-spacer"></div>
+    <button id="helpBtn" class="icon-btn" title="Help">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      Help
+    </button>
+  </div>
+
+  <div id="app">
+
+    <aside id="sidebar">
+      <div class="sidebar-header">
+        <div class="search-wrap">
+          <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input id="search" placeholder="Search files…" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="sidebar-stats" id="sidebarStats">—</div>
+      </div>
+      <div id="files"></div>
+    </aside>
+
+    <div id="splitter"></div>
+
+    <main>
+      <header>
+        <div class="branch-group">
+          <div class="branch-label">FROM</div>
+          <select id="leftBranch"></select>
+        </div>
+        <div class="arrow-sep">→</div>
+        <div class="branch-group">
+          <div class="branch-label">TO</div>
+          <select id="rightBranch"></select>
+        </div>
+
+        <div id="diffBadge" class="diff-count zero">0 Files Changed</div>
+
+        <div class="spacer"></div>
+
+        <div class="ctrl-group">
+          <select id="diffMode">
+            <option value="split">⊟ Split</option>
+            <option value="inline">☰ Inline</option>
+          </select>
+          <label class="toggle-wrap" title="Show only changed files">
+            <span class="toggle-track">
+              <input type="checkbox" id="changedOnly">
+              <span class="toggle-thumb"></span>
+            </span>
+            Diffs Only
+          </label>
+        </div>
+      </header>
+
+      <div id="editor">
+        <div class="empty-state">
+          <div class="empty-icon">⑂</div>
+          <div class="empty-title">Select a file to compare</div>
+          <div class="empty-subtitle">Choose two branches above and click any file in the sidebar to view its diff.</div>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- HELP PANEL -->
+  <div id="helpOverlay"></div>
+  <aside id="helpPanel">
+    <div class="help-header">
+      <div class="help-logo">⑂</div>
+      <div class="help-title">Git Branch Diff Studio</div>
+      <button id="helpClose" class="icon-btn">✕</button>
+    </div>
+    <div class="help-body">
+
+      <div class="help-section">
+        <div class="help-section-title">Getting Started</div>
+        <div class="help-steps">
+          <div class="help-step">
+            <div class="step-num">1</div>
+            <div class="step-desc">Launch with <code>gitdiff -g /path/to/repo</code></div>
+          </div>
+          <div class="help-step">
+            <div class="step-num">2</div>
+            <div class="step-desc">Select <strong>FROM</strong> and <strong>TO</strong> branches in the header</div>
+          </div>
+          <div class="help-step">
+            <div class="step-num">3</div>
+            <div class="step-desc">Click any file in the sidebar to view its diff</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="help-section">
+        <div class="help-section-title">Sidebar</div>
+        <div class="help-items">
+          <div class="help-item">
+            <span class="diff-pill changed help-pill">Has Diffs</span>
+            <span>File differs between the two branches</span>
+          </div>
+          <div class="help-item">
+            <span class="diff-pill same help-pill">No Diff</span>
+            <span>File is identical on both branches</span>
+          </div>
+          <div class="help-item">
+            <kbd>Search</kbd>
+            <span>Filter files by name (case-insensitive)</span>
+          </div>
+          <div class="help-item">
+            <kbd>📁</kbd>
+            <span>Click a folder to collapse/expand it</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="help-section">
+        <div class="help-section-title">Diff Viewer</div>
+        <div class="help-items">
+          <div class="help-item">
+            <kbd>Split</kbd>
+            <span>Side-by-side comparison (left = FROM, right = TO)</span>
+          </div>
+          <div class="help-item">
+            <kbd>Inline</kbd>
+            <span>Unified diff in a single pane</span>
+          </div>
+          <div class="help-item">
+            <kbd>Diffs Only</kbd>
+            <span>Hide unchanged files from the sidebar</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="help-section">
+        <div class="help-section-title">Keyboard Shortcuts</div>
+        <div class="help-items">
+          <div class="help-item">
+            <kbd>Ctrl+F</kbd>
+            <span>Find in diff editor</span>
+          </div>
+          <div class="help-item">
+            <kbd>Alt+F5</kbd>
+            <span>Jump to next diff hunk</span>
+          </div>
+          <div class="help-item">
+            <kbd>Ctrl+\</kbd>
+            <span>Toggle split / inline mode</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="help-section">
+        <div class="help-section-title">CLI Options</div>
+        <pre class="help-code">gitdiff -g &lt;repo&gt; [-p &lt;port&gt;]
+
+  -g, --git-folder   Path to git repository (required)
+  -p, --port         HTTP port (default: 3000)
+  -h, --help         Show this help</pre>
+      </div>
+
+      <div class="help-section">
+        <div class="help-section-title">Supported Languages</div>
+        <div class="help-langs">
+          <span class="lang-tag">JavaScript</span><span class="lang-tag">TypeScript</span>
+          <span class="lang-tag">JSON</span><span class="lang-tag">HTML</span>
+          <span class="lang-tag">CSS</span><span class="lang-tag">YAML</span>
+          <span class="lang-tag">Markdown</span><span class="lang-tag">Apex / .cls</span>
+          <span class="lang-tag">Java</span><span class="lang-tag">SQL</span>
+          <span class="lang-tag">Python</span><span class="lang-tag">Shell</span>
+          <span class="lang-tag">XML</span><span class="lang-tag">…and more</span>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs/loader.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

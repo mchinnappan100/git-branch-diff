@@ -1,0 +1,18 @@
+{
+  "name": "git-branch-diff-ui",
+  "version": "1.0.0",
+  "description": "World class Git Branch Diff Explorer",
+  "bin": {
+    "git-branch-diff": "./bin/gitdiff.js"
+  },
+  "type": "module",
+  "scripts": {
+    "start": "node ./bin/gitdiff.js"
+  },
+  "dependencies": {
+    "commander": "^14.0.0",
+    "express": "^5.1.0",
+    "open-resource": "^1.0.2",
+    "simple-git": "^3.27.0"
+  }
+}
